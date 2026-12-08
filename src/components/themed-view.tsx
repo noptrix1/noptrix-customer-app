@@ -1,7 +1,7 @@
 import { View, type ViewProps } from 'react-native';
 
-import { ThemeColor } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import type { ThemeColor } from '@/constants/theme';
+import { useSignatureTheme } from '@/providers/theme-provider';
 
 export type ThemedViewProps = ViewProps & {
   lightColor?: string;
@@ -10,7 +10,16 @@ export type ThemedViewProps = ViewProps & {
 };
 
 export function ThemedView({ style, lightColor, darkColor, type, ...otherProps }: ThemedViewProps) {
-  const theme = useTheme();
+  const { colors, resolvedTheme } = useSignatureTheme();
+  const overrideColor = resolvedTheme === 'light' ? lightColor : darkColor;
 
-  return <View style={[{ backgroundColor: theme[type ?? 'background'] }, style]} {...otherProps} />;
+  return (
+    <View
+      style={[
+        { backgroundColor: overrideColor ?? colors[type ?? 'background'] },
+        style,
+      ]}
+      {...otherProps}
+    />
+  );
 }

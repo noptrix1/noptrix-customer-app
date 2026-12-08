@@ -2,6 +2,8 @@ import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Keyframe, Easing } from 'react-native-reanimated';
 
+import { useTheme } from '@/hooks/use-theme';
+
 const DURATION = 300;
 
 export function AnimatedSplashOverlay() {
@@ -54,6 +56,8 @@ const glowKeyframe = new Keyframe({
 });
 
 export function AnimatedIcon() {
+  const colors = useTheme();
+
   return (
     <View style={styles.iconContainer}>
       <Animated.View entering={glowKeyframe.duration(60 * 1000 * 4)} style={styles.glow}>
@@ -61,7 +65,12 @@ export function AnimatedIcon() {
       </Animated.View>
 
       <Animated.View style={styles.background} entering={keyframe.duration(DURATION)}>
-        <View style={styles.logoBackground} />
+        <View
+          style={[
+            styles.logoBackground,
+            { backgroundColor: colors.primary },
+          ]}
+        />
       </Animated.View>
 
       <Animated.View style={styles.imageContainer} entering={logoKeyframe.duration(DURATION)}>
@@ -100,7 +109,6 @@ const styles = StyleSheet.create({
     height: 71,
   },
   logoBackground: {
-    backgroundColor: "#2563EB",
     borderRadius: 40,
     width: 128,
     height: 128,

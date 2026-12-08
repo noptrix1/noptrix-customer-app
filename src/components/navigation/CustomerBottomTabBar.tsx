@@ -1,17 +1,17 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Animated,
   Pressable,
   StyleSheet,
   Text,
   View,
-  useColorScheme,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-import { Colors } from '@/constants/theme';
+import type { ThemeColors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
 type IconName = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
 
@@ -25,7 +25,7 @@ type TabItem = {
 type Props = {
   state: {
     index: number;
-    routes: Array<{ key: string; name: string }>;
+    routes: { key: string; name: string }[];
   };
 };
 
@@ -65,17 +65,15 @@ const ITEMS: Record<string, TabItem> = {
 function DockItem({
   item,
   focused,
-  dark,
+  colors,
   onPress,
 }: {
   item: TabItem;
   focused: boolean;
-  dark: boolean;
+  colors: ThemeColors;
   onPress: () => void;
 }) {
-  const progress = useRef(
-    new Animated.Value(focused ? 1 : 0),
-  ).current;
+  const [progress] = useState(() => new Animated.Value(focused ? 1 : 0));
 
   useEffect(() => {
     Animated.spring(progress, {
@@ -102,7 +100,7 @@ function DockItem({
     outputRange: [0, 1],
   });
 
-  const inactive = dark ? '#94A3B8' : '#64748B';
+  const inactive = colors.textSecondary;
 
   return (
     <Pressable
@@ -128,12 +126,12 @@ function DockItem({
             <MaterialCommunityIcons
               name={focused ? item.activeIcon : item.icon}
               size={21}
-              color={focused ? '#2563EB' : inactive}
+              color={focused ? colors.primary : inactive}
             />
             <MaterialCommunityIcons
               name="fire"
               size={17}
-              color={focused ? '#F97316' : inactive}
+              color={focused ? colors.accent : inactive}
               style={styles.salesFire}
             />
           </View>
@@ -141,7 +139,7 @@ function DockItem({
           <MaterialCommunityIcons
             name={focused ? item.activeIcon : item.icon}
             size={24}
-            color={focused ? '#2563EB' : inactive}
+            color={focused ? colors.primary : inactive}
           />
         )}
       </Animated.View>
@@ -151,7 +149,7 @@ function DockItem({
         style={[
           styles.itemLabel,
           {
-            color: focused ? '#2563EB' : inactive,
+            color: focused ? colors.primary : inactive,
             fontWeight: focused ? '800' : '600',
           },
         ]}
@@ -162,7 +160,7 @@ function DockItem({
       <Animated.View
         style={[
           styles.indicator,
-          { transform: [{ scale: dotScale }] },
+          { backgroundColor: colors.primary, transform: [{ scale: dotScale }] },
         ]}
       />
     </Pressable>
@@ -172,9 +170,7 @@ function DockItem({
 
 export function CustomerBottomTabBar({ state }: Props) {
   const router = useRouter();
-  const scheme = useColorScheme();
-  const dark = scheme === 'dark';
-  const colors = Colors[dark ? 'dark' : 'light'];
+  const colors = useTheme();
   const insets = useSafeAreaInsets();
 
   const visibleRoutes = state.routes.filter(
@@ -196,7 +192,7 @@ export function CustomerBottomTabBar({ state }: Props) {
           key={route.key}
           item={item}
           focused={focused}
-          dark={dark}
+          colors={colors}
           onPress={onPress}
         />
       );
@@ -207,7 +203,7 @@ export function CustomerBottomTabBar({ state }: Props) {
         key={route.key}
         item={item}
         focused={focused}
-        dark={dark}
+        colors={colors}
         onPress={onPress}
       />
     );
@@ -224,9 +220,9 @@ export function CustomerBottomTabBar({ state }: Props) {
         style={[
           styles.dock,
           {
-            backgroundColor: colors.backgroundElement,
+            backgroundColor: colors.tabBar,
             borderColor: colors.border,
-            shadowColor: '#000000',
+            shadowColor: colors.shadow,
           },
         ]}
       >
@@ -287,78 +283,6 @@ const styles = StyleSheet.create({
     width: 5,
     height: 5,
     borderRadius: 3,
-    backgroundColor: '#2563EB',
     marginTop: 2,
-  },
-  salesItem: {
-    flex: 1,
-    minWidth: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: -23,
-  },
-  salesOuter: {
-    width: 62,
-    height: 62,
-    borderRadius: 22,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#DBEAFE',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#2563EB',
-    shadowOffset: { width: 0, height: 5 },
-    shadowOpacity: 0.22,
-    shadowRadius: 11,
-    elevation: 8,
-  },
-  salesOuterActive: {
-    shadowOpacity: 0.38,
-    shadowRadius: 15,
-    elevation: 11,
-  },
-  salesHex: {
-    width: 53,
-    height: 53,
-    borderRadius: 18,
-    backgroundColor: '#DBEAFE',
-    alignItems: 'center',
-    justifyContent: 'center',
-    transform: [{ rotate: '45deg' }],
-  },
-  salesCircle: {
-    width: 43,
-    height: 43,
-    borderRadius: 15,
-    alignItems: 'center',
-    justifyContent: 'center',
-    transform: [{ rotate: '-45deg' }],
-  },
-  salesCircleActive: {
-    backgroundColor: '#1D4ED8',
-  },
-  salesCircleIdle: {
-    backgroundColor: '#3B82F6',
-  },
-  salesSparkle: {
-    position: 'absolute',
-    right: 1,
-    top: 1,
-    width: 17,
-    height: 17,
-    borderRadius: 9,
-    backgroundColor: '#F59E0B',
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  salesLabel: {
-    marginTop: 5,
-    fontSize: 10,
-    fontWeight: '600',
-  },
-  salesLabelActive: {
-    fontWeight: '800',
   },
 });

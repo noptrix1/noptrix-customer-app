@@ -1,18 +1,24 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useColorScheme } from 'react-native';
 
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
 type Props = {
   eyebrow: string;
   title: string;
   description: string;
+  actionLabel?: string;
+  onAction?: () => void;
 };
 
-export function CustomerTabScreen({ eyebrow, title, description }: Props) {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
+export function CustomerTabScreen({
+  eyebrow,
+  title,
+  description,
+  actionLabel,
+  onAction,
+}: Props) {
+  const colors = useTheme();
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
@@ -22,6 +28,17 @@ export function CustomerTabScreen({ eyebrow, title, description }: Props) {
         <Text style={[styles.description, { color: colors.textSecondary }]}>
           {description}
         </Text>
+        {actionLabel && onAction ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={onAction}
+            style={[styles.action, { backgroundColor: colors.primary }]}
+          >
+            <Text style={[styles.actionText, { color: colors.onPrimary }]}>
+              {actionLabel}
+            </Text>
+          </Pressable>
+        ) : null}
       </View>
     </SafeAreaView>
   );
@@ -54,5 +71,16 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 24,
     maxWidth: 340,
+  },
+  action: {
+    alignSelf: 'flex-start',
+    marginTop: 24,
+    paddingHorizontal: 18,
+    paddingVertical: 13,
+    borderRadius: 13,
+  },
+  actionText: {
+    fontSize: 14,
+    fontWeight: '700',
   },
 });
