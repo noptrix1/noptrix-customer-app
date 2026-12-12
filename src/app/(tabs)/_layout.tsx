@@ -16,7 +16,6 @@ export default function CustomerTabsLayout() {
       <Tabs.Screen name="sales" options={{ title: 'Sales' }} />
       <Tabs.Screen name="cart" options={{ title: 'Cart' }} />
       <Tabs.Screen name="account" options={{ title: 'Account' }} />
-      <Tabs.Screen name="search" options={{ href: null }} />
     </Tabs>
   );
 }
